@@ -71,9 +71,6 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
 
     async function onNotification(notification: TNotificationItem | null) {
       if (!notification?.id) return;
-      // Older APIs push the bare row without the actor/post the bell renders;
-      // swap in the full item from the list endpoint so nothing reads
-      // `actor.name` off undefined (which crashed the whole page).
       let item = notification;
       if (!item.actor) {
         try {
@@ -89,7 +86,6 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
           );
           if (full) item = full;
         } catch {
-          // Keep the bare item; the bell renders it with fallbacks.
         }
       }
       const current = useNotificationStore.getState().notifications;

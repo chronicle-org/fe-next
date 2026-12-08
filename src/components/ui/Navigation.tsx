@@ -363,8 +363,6 @@ const DropdownNotifications = ({
         break;
     }
     const isFollow = notification.type === NOTIFICATION_TYPE_ENUM.FOLLOW;
-    // Follows open the follower's profile; everything else opens the post it
-    // is about (falling back to the actor's profile if it has no post).
     const href =
       !isFollow && notification.post_id
         ? `/post/${notification.post_id}`
