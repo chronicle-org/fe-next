@@ -363,18 +363,23 @@ const DropdownNotifications = ({
         break;
     }
     const isFollow = notification.type === NOTIFICATION_TYPE_ENUM.FOLLOW;
+    const href =
+      !isFollow && notification.post_id
+        ? `/post/${notification.post_id}`
+        : `/profile/${notification.actor_id}`;
+    const actorName = notification.actor?.name || "Someone";
     return (
       <Link
-        href={`/${isFollow ? "profile" : "post"}/${notification.actor_id}`}
+        href={href}
         className="w-full flex gap-2"
       >
         <div className="relative w-[45px] h-[45px] bg-background rounded-full shrink-0">
-          {!notification.actor.picture_url ? (
+          {!notification.actor?.picture_url ? (
             <UserIcon width={45} height={45} className="size-[45]" />
           ) : (
             <Image
-              src={notification.actor.picture_url || ""}
-              alt={notification.actor.name}
+              src={notification.actor.picture_url}
+              alt={actorName}
               fill
               sizes="45px"
               className="rounded-full object-cover"
@@ -383,7 +388,7 @@ const DropdownNotifications = ({
         </div>
         <div className="flex gap-4 w-full">
           <span className="max-w-[200px] w-full text-wrap">
-            {notification.actor.name} {action}
+            {actorName} {action}
           </span>
           {!isFollow && (
             <>

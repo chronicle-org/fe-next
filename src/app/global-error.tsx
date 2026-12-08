@@ -7,10 +7,8 @@ import "./globals.css";
 // <body> and avoids anything that needs the providers.
 export default function GlobalError({
   error,
-  reset,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
 }) {
   useEffect(() => {
     console.error(error);
@@ -28,7 +26,7 @@ export default function GlobalError({
           </p>
           <div className="mt-2 flex gap-3">
             <button
-              onClick={reset}
+              onClick={() => window.location.reload()}
               className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground hover:bg-brand/90 cursor-pointer"
             >
               Try again
