@@ -130,8 +130,6 @@
   --sidebar-ring: oklch(0.76 0.14 72);
 }
 
-/* Pink: same structure as Ink & Amber, with a deep berry ink, rose brand
-   and blush neutrals. Applied by data-accent="pink" on <html>. */
 [data-accent='pink'] {
   --ink: oklch(0.24 0.055 350);
   --brand: oklch(0.7 0.16 355);

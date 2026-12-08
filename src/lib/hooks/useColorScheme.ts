@@ -21,7 +21,6 @@ const read = (): ColorScheme => {
 
 const subscribe = (cb: () => void) => {
   listeners.add(cb);
-  // Keep other tabs in sync
   const onStorage = (e: StorageEvent) => {
     if (e.key !== COLOR_SCHEME_STORAGE_KEY) return;
     document.documentElement.setAttribute("data-accent", read());
