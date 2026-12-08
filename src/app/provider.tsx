@@ -10,7 +10,7 @@ import { useState, useEffect, useRef } from "react";
 import { socket } from "@/socket";
 import { useUserStore } from "@/lib/stores/user.store";
 import { useStore } from "zustand";
-import { TNotificationItem } from "@/lib/api/notification";
+import { getNotifications, TNotificationItem } from "@/lib/api/notification";
 import { useNotificationStore } from "@/lib/stores/notification.store";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
@@ -69,13 +69,31 @@ function SocketProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    function onNotification(notification: TNotificationItem) {
-      // Handle incoming notification (e.g. show toast, update state, etc.)
-      console.log("🔔 New notification received:", notification);
-      setNotifications([
-        notification,
-        ...useNotificationStore.getState().notifications,
-      ]);
+    async function onNotification(notification: TNotificationItem | null) {
+      if (!notification?.id) return;
+      // Older APIs push the bare row without the actor/post the bell renders;
+      // swap in the full item from the list endpoint so nothing reads
+      // `actor.name` off undefined (which crashed the whole page).
+      let item = notification;
+      if (!item.actor) {
+        try {
+          const res = await getNotifications({ page: 1, limit: 6 });
+          const content = res.data.content as unknown;
+          const list = (
+            Array.isArray(content)
+              ? content
+              : (content as { data?: TNotificationItem[] } | undefined)?.data
+          ) as TNotificationItem[] | undefined;
+          const full = (list || []).find(
+            (n) => n.id === notification.id,
+          );
+          if (full) item = full;
+        } catch {
+          // Keep the bare item; the bell renders it with fallbacks.
+        }
+      }
+      const current = useNotificationStore.getState().notifications;
+      setNotifications([item, ...current.filter((n) => n.id !== item.id)]);
     }
 
     // Only connect if user is logged in
