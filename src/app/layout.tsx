@@ -9,6 +9,7 @@ import OverlayScrollbar from "@/components/ui/OverlayScrollbar";
 import Providers from "./provider";
 import { Toaster } from "sonner";
 import { siteUrl } from "@/lib/server/post";
+import { DEFAULT_COLOR_SCHEME, colorSchemeInitScript } from "@/lib/colorScheme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -49,7 +50,10 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-accent={DEFAULT_COLOR_SCHEME} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: colorSchemeInitScript }} />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} antialiased min-h-screen flex flex-col`}
       >

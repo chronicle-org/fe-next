@@ -21,7 +21,7 @@ const ButtonBackToTop = () => {
     <Button
       className={cn(
         "fixed bottom-6 right-6 rounded-full shadow-lg z-50",
-        "bg-[#151821] border border-border transition-all w-fit! h-fit p-1!", {
+        "bg-ink border border-border transition-all w-fit! h-fit p-1!", {
           "hidden": !visible
         }
       )}

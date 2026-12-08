@@ -14,8 +14,14 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useColorScheme } from "@/lib/hooks/useColorScheme";
+import { COLOR_SCHEMES, isColorScheme } from "@/lib/colorScheme";
 import { cn, debounce, deleteCookie } from "@/lib/utils";
 import { logUserOut, TLoginResponse } from "@/lib/api/auth";
 import { getReportAccess } from "@/lib/api/report";
@@ -110,23 +116,6 @@ const Navigation = () => {
     },
   });
 
-  const onToggleTheme = () => {
-    switch (theme) {
-      case "light":
-        setTheme("dark");
-        break;
-
-      case "dark":
-        setTheme("system");
-        break;
-
-      default:
-      case "system":
-        setTheme("light");
-        break;
-    }
-  };
-
   const { mutate: markAsRead } = useMutation({
     mutationFn: async (ids: number[]) => await markNotificationsAsRead(ids),
     onSuccess: (res) => {
@@ -210,18 +199,7 @@ const Navigation = () => {
                 </span>
               </Button>
             )}
-            <Button
-              variant={"ghost"}
-              onClick={onToggleTheme}
-              className="flex gap-2 p-0! h-fit hover:bg-transparent focus:ring-0! hover:text-white"
-            >
-              {theme === "light" && <LightModeIcon />}
-              {theme === "dark" && <DarkModeIcon />}
-              {theme === "system" && <SystemModeIcon />}
-              <span className="capitalize min-w-11 text-start max-[400px]:hidden">
-                {theme}
-              </span>
-            </Button>
+            <ThemeMenu theme={theme} setTheme={setTheme} />
             {pathname !== "/" && !pathname.includes("auth") && !!user && (
               <>
                 <DropdownNotifications
@@ -316,6 +294,78 @@ const DropdownNavMenu = ({ user }: { user: TLoginResponse | null }) => {
         <DropdownMenuItem onClick={() => handleLogout()}>
           Logout
         </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+const MODES = [
+  { value: "light", label: "Light", Icon: LightModeIcon },
+  { value: "dark", label: "Dark", Icon: DarkModeIcon },
+  { value: "system", label: "System", Icon: SystemModeIcon },
+] as const;
+
+const ThemeMenu = ({
+  theme,
+  setTheme,
+}: {
+  theme?: string;
+  setTheme: (theme: string) => void;
+}) => {
+  const { colorScheme, setColorScheme } = useColorScheme();
+  const mode = MODES.find((m) => m.value === theme) ?? MODES[2];
+  const scheme =
+    COLOR_SCHEMES.find((s) => s.value === colorScheme) ?? COLOR_SCHEMES[0];
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant={"ghost"}
+          aria-label="Theme"
+          className="flex gap-2 p-0! h-fit hover:bg-transparent focus:ring-0! hover:text-white"
+        >
+          <span className="relative">
+            <mode.Icon />
+            <span
+              className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full ring-2 ring-ink"
+              style={{ background: scheme.swatch }}
+            />
+          </span>
+          <span className="min-w-11 text-start max-[400px]:hidden">
+            {mode.label}
+          </span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-44">
+        <DropdownMenuLabel className="text-xs text-muted-foreground">
+          Mode
+        </DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={mode.value} onValueChange={setTheme}>
+          {MODES.map((m) => (
+            <DropdownMenuRadioItem key={m.value} value={m.value}>
+              {m.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel className="text-xs text-muted-foreground">
+          Color
+        </DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={colorScheme}
+          onValueChange={(v) => isColorScheme(v) && setColorScheme(v)}
+        >
+          {COLOR_SCHEMES.map((s) => (
+            <DropdownMenuRadioItem key={s.value} value={s.value}>
+              <span
+                className="size-3 rounded-full border border-border"
+                style={{ background: s.swatch }}
+              />
+              {s.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );
